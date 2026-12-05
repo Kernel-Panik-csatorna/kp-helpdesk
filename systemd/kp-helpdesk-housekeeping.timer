@@ -1,0 +1,8 @@
+[Unit]
+Description=KP Helpdesk 1.1 - minute check
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=15s
+Persistent=true
+[Install]
+WantedBy=timers.target

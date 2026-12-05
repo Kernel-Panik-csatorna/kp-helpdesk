@@ -1,0 +1,118 @@
+<?php
+/**
+ * KP Helpdesk 1.1 – központi konfiguráció.
+ * Copyright (C) 2026 Rózsár Gábor – Kernel Pánik YouTube csatorna
+ * SPDX-License-Identifier: GPL-2.0-only
+ *
+ * A fájl valódi helye: /etc/kp-helpdesk/config.php (root:www-data, 0640).
+ * Módosítás után: sudo /opt/kp-helpdesk/bin/apply-config.sh
+ * Az SMTP-jelszó, API-token és felhasználói jelszavak NEM itt tárolódnak.
+ */
+return [
+    'db_path' => '/var/lib/kp-helpdesk/helpdesk.sqlite',
+    'timezone' => 'Europe/Budapest',
+    'app' => [
+        'url' => '@@PUBLIC_URL@@',
+    ],
+
+    // SMTP: egy meglévő levelezőszervert használ, nem telepít helyi mail servert.
+    'smtp' => [
+        'enabled' => false,
+        'host' => 'smtp.example.com',          // DNS-név vagy IP-cím
+        'port' => 587,                        // 25, 465, 587 vagy egyedi port
+        'encryption' => 'starttls',           // none | starttls | tls (465)
+        'username' => '',                    // Üres: hitelesítés nélküli SMTP
+        'password_file' => '/etc/kp-helpdesk/smtp-password',
+        'from_email' => 'helpdesk@example.com',
+        'from_name' => 'KP Helpdesk',
+        'timeout' => 15,
+        'ca_file' => '',                      // Saját CA PEM fájl, ha szükséges
+    ],
+
+    // HTTPS: induláskor saját IP SAN-t tartalmazó önaláírt tanúsítvány készül.
+    // Saját tanúsítvány esetén az útvonalakat írd át, majd apply-config.sh.
+    'https' => [
+        'enabled' => true,
+        'port' => 443,
+        'certificate' => '/etc/ssl/kp-helpdesk/server.crt',
+        'private_key' => '/etc/ssl/kp-helpdesk/server.key',
+        'http_redirect_port' => 80,
+    ],
+
+    'daily_reminder' => [
+        'enabled' => true,                    // Admin saját profiljában külön is engedélyezi
+        'send_at' => '00:00',                // Europe/Budapest, HH:MM; 5 perces ablak
+    ],
+    'backup' => [
+        'enabled' => true,
+        'at' => '02:00',                     // Napi SQLite .backup, 5 perces ablak
+        'keep_days' => 7,
+        'directory' => '/var/lib/kp-helpdesk/backups',
+    ],
+
+    // MEGJELENÉS: A KONFIGURÁCIÓ UTOLSÓ SZEKCIÓJA
+    // Színek: #RRGGBB; méretek: egész szám, px.
+    'appearance' => [
+        'site_title' => 'KP Helpdesk',
+        'title_color' => '#ffffff',
+        'title_font_size' => 22,
+        'header_background' => '#122342',
+        'header_text' => '#e4ecfc',
+        'background' => '#f4f6fb',
+        'surface' => '#ffffff',
+        'text' => '#142038',
+        'muted_text' => '#66758b',
+        'border_color' => '#dfe5f0',
+        'accent' => '#2458d4',
+        'accent_hover' => '#173f9f',
+        'base_font_size' => 15,
+        'border_radius' => 13,
+        'max_width' => 1100,
+        // További UI-színek (státuszok, gombok, üzenetek, figyelmeztetések)
+        'link_color' => '#2458d4',
+        'input_border' => '#c6cfdf',
+        'focus_ring' => '#a6c1ff',
+        'button_border' => '#c8d3e6',
+        'button_hover_bg' => '#ecf2fd',
+        'secondary_text' => '#abbfe0',
+        'footer_text' => '#8793a7',
+        'nav_button_border' => '#607393',
+        'table_divider' => '#e8edf5',
+        'message_border' => '#a5b3cc',
+        'agent_border' => '#237650',
+        'agent_background' => '#fbfffc',
+        'status_default_bg' => '#edf2ff',
+        'status_default_text' => '#2853b7',
+        'status_new_bg' => '#fff0d9',
+        'status_new_text' => '#9f5a00',
+        'status_processing_bg' => '#e4efff',
+        'status_processing_text' => '#1255ae',
+        'status_waiting_bg' => '#eee9ff',
+        'status_waiting_text' => '#6346a2',
+        'status_closed_bg' => '#dff5e7',
+        'status_closed_text' => '#17683b',
+        'success_bg' => '#e5f6e8',
+        'success_text' => '#185b34',
+        'error_bg' => '#ffebed',
+        'error_text' => '#a2202e',
+        'token_bg' => '#f0f5ff',
+        'token_border' => '#bfcee4',
+        'danger_bg' => '#fff4f4',
+        'danger_text' => '#aa1d2b',
+        'danger_border' => '#daa8b0',
+        'danger_hover_bg' => '#ffe0e4',
+        'note_bg' => '#fffbf2',
+        'note_border' => '#e6d3ac',
+        'note_mark' => '#b88725',
+        'notice_bg' => '#fff8df',
+        'notice_border' => '#e8d6a5',
+        'top_shadow' => '#0e234018',
+        'panel_shadow' => '#132f4807',
+        // Betű- és elem-méretek, px
+        'heading_font_size' => 29,
+        'section_heading_font_size' => 18,
+        'small_font_size' => 13,
+        'input_border_radius' => 8,
+        'button_border_radius' => 8,
+    ],
+];

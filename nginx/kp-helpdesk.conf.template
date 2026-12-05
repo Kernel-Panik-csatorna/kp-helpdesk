@@ -1,0 +1,39 @@
+# Generated from /etc/kp-helpdesk/config.php. Do not edit; run apply-config.sh.
+server {
+    listen @@HTTP_PORT@@;
+    listen [::]:@@HTTP_PORT@@;
+    server_name _;
+    return 308 https://$host@@HTTPS_PORT_SUFFIX@@$request_uri;
+}
+server {
+    listen @@HTTPS_PORT@@ ssl;
+    listen [::]:@@HTTPS_PORT@@ ssl;
+    server_name _;
+    root /opt/kp-helpdesk/public;
+    index index.php;
+    charset utf-8;
+    server_tokens off;
+    client_max_body_size 48k;
+    autoindex off;
+    ssl_certificate @@CERT_FILE@@;
+    ssl_certificate_key @@KEY_FILE@@;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy same-origin always;
+    location / { try_files $uri /index.php?$query_string; }
+    location = /index.php {
+        include /etc/nginx/fastcgi.conf;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+        fastcgi_read_timeout 30s;
+    }
+    location = /api.php {
+        include /etc/nginx/fastcgi.conf;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+        fastcgi_read_timeout 30s;
+    }
+    location ~ \.php$ { return 404; }
+    location ~ /\. { deny all; }
+}
